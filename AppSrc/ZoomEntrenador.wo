@@ -8,6 +8,9 @@ Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebColumnButton.pkg
 Use cWebColumn.pkg
+Use cWebButton.pkg
+Use cWebCombo.pkg
+Use cWebPanel.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -35,106 +38,142 @@ Object oZoomEntrenador is a cWebView
     Set Main_DD to oentrenador_DD
     Set Server  to oentrenador_DD
 
-
-    Object oList is a cWebList
-        Set piColumnSpan to 0
-        Set psCSSClass to "MobileList"
-        Set pbServerOnRowClick to True
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
         Set pbFillHeight to True
-        Set pbShowHeader to False
-        Set piSortColumn to 0
+        WebSetResponsive piColumnCount rmMobile to 4
 
-        Object oentrenadorID is a cWebColumn
-            Entry_Item entrenador.ID
-            Set psCaption to "entrenador.ID"
-            Set piWidth to 100
-        End_Object 
+        Object oList is a cWebList
+            Set piColumnSpan to 0
+            Set psCSSClass to "MobileList"
+            Set pbServerOnRowClick to True
+            Set pbFillHeight to True
+            Set pbShowHeader to False
+            Set piSortColumn to 0
 
-        Object oentrenadorNombre is a cWebColumn
-            Entry_Item entrenador.Nombre
-            Set psCaption to "entrenador.Nombre"
-            Set piWidth to 600
-        End_Object 
+            Object oentrenadorID is a cWebColumn
+                Entry_Item entrenador.ID
+                Set psCaption to "entrenador.ID"
+                Set piWidth to 100
+            End_Object 
 
-        Object oentrenadorApellido is a cWebColumn
-            Entry_Item entrenador.Apellido
-            Set psCaption to "entrenador.Apellido"
-            Set piWidth to 600
-        End_Object 
+            Object oentrenadorNombre is a cWebColumn
+                Entry_Item entrenador.Nombre
+                Set psCaption to "entrenador.Nombre"
+                Set piWidth to 600
+            End_Object 
 
-        Object oentrenadorNacionalidad is a cWebColumn
-            Entry_Item entrenador.Nacionalidad
-            Set psCaption to "entrenador.Nacionalidad"
-            Set piWidth to 500
-        End_Object 
+            Object oentrenadorApellido is a cWebColumn
+                Entry_Item entrenador.Apellido
+                Set psCaption to "entrenador.Apellido"
+                Set piWidth to 600
+            End_Object 
 
-        Object oequipoID is a cWebColumn
-            Entry_Item equipo.ID
-            Set psCaption to "entrenador.EquipoID"
-            Set piWidth to 100
-        End_Object 
+            Object oentrenadorNacionalidad is a cWebColumn
+                Entry_Item entrenador.Nacionalidad
+                Set psCaption to "entrenador.Nacionalidad"
+                Set piWidth to 500
+            End_Object 
 
-        Object oDetailButton is a cWebColumnButton
-            Set psCaption to "btn"
-            Set piWidth to 45
-            Set pbFixedWidth to True
-            Set pbResizable to False
-            Set piListRowSpan to 1
-            Set psBtnCssClass to "WebButtonIcon WebIcon_Info"
-            Set peAlign to alignRight
+            Object oequipoID is a cWebColumn
+                Entry_Item equipo.ID
+                Set psCaption to "entrenador.EquipoID"
+                Set piWidth to 100
+            End_Object 
 
-// ToDo: Fill in the from-main Zoom view object name for navigate forward
-//           WebRegisterPath ntNavigateForward oZoomView
+            Object oDetailButton is a cWebColumnButton
+                Set psCaption to "btn"
+                Set piWidth to 45
+                Set pbFixedWidth to True
+                Set pbResizable to False
+                Set piListRowSpan to 1
+                Set psBtnCssClass to "WebButtonIcon WebIcon_Info"
+                Set peAlign to alignRight
+
+                // ToDo: Fill in the from-main Zoom view object name for navigate forward
+                //           WebRegisterPath ntNavigateForward oZoomView
+
+                WebRegisterPath ntNavigateForward oZoomEntrenador
+
+                Procedure OnClick
+                    Send NavigatePath
+                End_Procedure
+
+                Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
+                    Move False to NavigateData.bReadOnly
+                End_Procedure
+
+            End_Object 
+
+            // ToDo: Fill in the from-parent child Select view object name for navigate forward
+            //       WebRegisterPath ntNavigateForward oSelectView
 
             WebRegisterPath ntNavigateForward oZoomEntrenador
 
-            Procedure OnClick
-                Send NavigatePath
+            Procedure OnRowClick String sRowId
+                tWebNavigateData NavigateData
+                Get GetNavigateData to NavigateData
+
+                Case Begin
+                    Case (NavigateData.eNavigateType = nfFromParent)
+                        // ToDo: Fill in the from-parent child Select view object name for navigate forward
+                        Send NavigateForward of oZoomEntrenador Self
+                        //                  Send NavigateForward of oSelectView Self
+                        Case Break
+
+                    Case (NavigateData.eNavigateType = nfFromChild)
+                        Send NavigateClose Self
+                        Case Break
+
+                    Case (NavigateData.eNavigateType = nfFromMain)
+                        Send NavigateClose Self
+                        Case Break
+
+                    Case Else // must be nfUndefined
+                        // ToDo: Fill in the from-parent child Select view object name for navigate forward
+                        Send NavigateForward of oZoomEntrenador Self
+                        //                  Send NavigateForward of oSelectView Self
+
+                Case End
             End_Procedure
 
             Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
-                Move True to NavigateData.bReadOnly
+                Move False to NavigateData.bReadOnly
             End_Procedure
 
         End_Object 
 
-// ToDo: Fill in the from-parent child Select view object name for navigate forward
-//       WebRegisterPath ntNavigateForward oSelectView
+        Object onacionalidadCombo is a cWebCombo
+            Set psLabel to "Nacionalidad"
+            Set peLabelPosition to lpTop
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
 
-        WebRegisterPath ntNavigateForward oZoomEntrenador
+            Procedure OnFill
+                Send AddComboItem "Español" "Español"
+                Send AddComboItem "Argentino" "Argentino"
+                Send AddComboItem "Italiano" "Italiano"
+                Send AddComboItem "Alemán" "Alemán"
+                Send AddComboItem "Neerlandés" "Neerlandés"
+            End_Procedure
+        End_Object
 
-        Procedure OnRowClick String sRowId
-            tWebNavigateData NavigateData
-            Get GetNavigateData to NavigateData
+        Object oBtnDespedir is a cWebButton
+            Set psCaption to "Despedir"
+            Set piColumnSpan to 3
+            Set piColumnIndex to 4
 
-            Case Begin
-                Case (NavigateData.eNavigateType = nfFromParent)
-// ToDo: Fill in the from-parent child Select view object name for navigate forward
-                    Send NavigateForward of oZoomEntrenador Self
-//                  Send NavigateForward of oSelectView Self
-                    Case Break
-
-                Case (NavigateData.eNavigateType = nfFromChild)
-                    Send NavigateClose Self
-                    Case Break
-
-                Case (NavigateData.eNavigateType = nfFromMain)
-                    Send NavigateClose Self
-                    Case Break
-
-                Case Else // must be nfUndefined
-// ToDo: Fill in the from-parent child Select view object name for navigate forward
-                    Send NavigateForward of oZoomEntrenador Self
-//                  Send NavigateForward of oSelectView Self
-
-            Case End
-        End_Procedure
-
-        Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
-            Move True to NavigateData.bReadOnly
-        End_Procedure
-
-    End_Object 
+            Procedure OnClick
+                Boolean bHasRecord
+                Get HasRecord of oentrenador_DD to bHasRecord
+                If (bHasRecord) Begin
+                    Send Clear of oequipo_DD
+                    Set Field_Changed_Value of oentrenador_DD Field entrenador.EquipoID to 0
+                    Send Request_Save of oentrenador_DD
+                End
+            End_Procedure
+        End_Object
+    End_Object
 
     Object oActionGroup is a cWebMenuGroup
 
@@ -152,8 +191,8 @@ Object oZoomEntrenador is a cWebView
             Set psCSSClass to "WebClearMenuItem"
             Set psCaption to "New"
 
-// ToDo: Fill in the from-main Zoom view object name for navigate forward
-//           WebRegisterPath ntNavigateForward oZoomView
+            // ToDo: Fill in the from-main Zoom view object name for navigate forward
+            //           WebRegisterPath ntNavigateForward oZoomView
             WebRegisterPath ntNavigateForward oZoomEntrenador
 
             Procedure OnClick
@@ -191,6 +230,5 @@ Object oZoomEntrenador is a cWebView
         Case End
 
     End_Procedure
-
 
 End_Object

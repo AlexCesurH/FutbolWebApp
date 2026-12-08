@@ -83,9 +83,6 @@ Object oSelectJugador is a cWebView
             Set psBtnCssClass to "WebButtonIcon WebIcon_Info"
             Set peAlign to alignRight
 
-// ToDo: Fill in the from-main Zoom view object name for navigate forward
-//            WebRegisterPath ntNavigateForward oZoomView
-
             WebRegisterPath ntNavigateForward oZoomJugador
 
             Procedure OnClick
@@ -93,7 +90,7 @@ Object oSelectJugador is a cWebView
             End_Procedure
 
             Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
-                Move True to NavigateData.bReadOnly
+                Move False to NavigateData.bReadOnly
             End_Procedure
 
         End_Object 
@@ -128,7 +125,7 @@ Object oSelectJugador is a cWebView
         End_Procedure
 
         Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
-            Move True to NavigateData.bReadOnly
+            Move False to NavigateData.bReadOnly
         End_Procedure
 
     End_Object 

@@ -9,6 +9,7 @@ Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebButton.pkg
 Use SelectPosicion.wo
+Use cWebCombo.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -48,7 +49,29 @@ Object oZoomJugador is a cWebView
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "ID"
-        End_Object 
+        End_Object
+        
+        Object oNacionalidadCombo is a cWebCombo
+            Entry_Item jugador.Nacionalidad
+            Set piColumnSpan to 4
+            Set piColumnIndex to 2
+            Set psLabel to "Nacionalidad"
+            Set peLabelPosition to lpTop
+
+            Procedure OnFill
+                Boolean bFound
+                Open CodeMast
+                Clear CodeMast
+                Move "NAC" to CodeMast.Type
+                Find GE CodeMast by Index.1
+                Move (Found) to bFound
+                While (bFound and CodeMast.Type = "NAC")
+                    Send AddComboItem (Trim(CodeMast.Description)) (Trim(CodeMast.Description))
+                    Find GT CodeMast by Index.1
+                    Move (Found) to bFound
+                Loop
+            End_Procedure
+        End_Object
 
         Object ojugadorNombre is a cWebForm
             Entry_Item jugador.Nombre
@@ -64,14 +87,6 @@ Object oZoomJugador is a cWebView
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Apellido"
-        End_Object 
-
-        Object ojugadorNacionalidad is a cWebForm
-            Entry_Item jugador.Nacionalidad
-            Set piColumnSpan to 8
-            Set piColumnIndex to 0
-            Set peLabelPosition to lpTop
-            Set psLabel to "Nacionalidad"
         End_Object 
 
         Object oequipoID is a cWebForm

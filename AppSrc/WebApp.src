@@ -191,6 +191,7 @@ Object oWebApp is a cWebApp
                 WebSetResponsive pbRender rmMobile to False
             End_Object         
         End_Object
+        
 
     End_Object    
 
